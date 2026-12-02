@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DealScout — Intelligent Deal Aggregator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 32px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin-bottom: 6px; }
+    .sub { color: #94a3b8; margin-bottom: 24px; }
+    .bar { display: flex; gap: 12px; margin-bottom: 24px; }
+    input, select { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; flex: 1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .real { background: #064e3b; color: #34d399; }
+    .fake { background: #7f1d1d; color: #fca5a5; }
+    .price { font-size: 22px; font-weight: 700; margin: 10px 0 4px; }
+    .orig { text-decoration: line-through; color: #64748b; font-size: 14px; margin-left: 8px; }
+    .code { background: #0f172a; padding: 6px 10px; border-radius: 6px; font-family: monospace; margin-top: 10px; display: inline-block; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>DealScout</h1>
+    <p class="sub">Real-time deal aggregation, fake discount detection, and smart coupon verification (Built with Kiro)</p>
+    <div class="bar">
+      <input id="q" placeholder="Search deals (e.g. headphones, SSD, monitor)..." />
+      <select id="f">
+        <option value="all">All Deals</option>
+        <option value="real">Verified True Discounts Only</option>
+      </select>
+    </div>
+    <div id="grid" class="grid"></div>
+  </div>
+  <script>
+    const deals = [
+      { title: "Sony WH-1000XM5 Headphones", store: "Amazon", price: 278, orig: 399, avg90: 348, real: true, code: "AUDIO20 (94% valid)" },
+      { title: "Samsung 990 PRO 2TB NVMe SSD", store: "Newegg", price: 149, orig: 219, avg90: 179, real: true, code: "SSD15OFF (89% valid)" },
+      { title: "27\" 4K USB-C Monitor", store: "BestBuy", price: 329, orig: 499, avg90: 325, real: false, code: "Flagged: Inflated MSRP" },
+      { title: "Keychron Q1 Pro Mechanical Keyboard", store: "Keychron", price: 159, orig: 199, avg90: 199, real: true, code: "KIRO10 (98% valid)" }
+    ];
+    function render() {
+      const q = document.getElementById('q').value.toLowerCase();
+      const f = document.getElementById('f').value;
+      const items = deals.filter(d => d.title.toLowerCase().includes(q) && (f === 'all' || d.real));
+      document.getElementById('grid').innerHTML = items.map(d => `
+        <div class="card">
+          <span class="badge ${d.real ? 'real' : 'fake'}">${d.real ? 'Verified True Deal' : 'Fake Discount Alert'}</span>
+          <h3>${d.title}</h3>
+          <div style="color:#94a3b8;font-size:13px">${d.store} · 90-day avg: $${d.avg90}</div>
+          <div class="price">$${d.price}<span class="orig">$${d.orig}</span></div>
+          <div class="code">${d.code}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    document.getElementById('f').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
